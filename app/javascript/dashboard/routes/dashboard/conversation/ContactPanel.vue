@@ -40,6 +40,7 @@ const props = defineProps({
 });
 
 const {
+  uiSettings,
   updateUISettings,
   isContactSidebarItemOpen,
   conversationSidebarItemsOrder,
@@ -158,6 +159,16 @@ const closeContactPanel = () => {
 
 onMounted(() => {
   conversationSidebarItems.value = conversationSidebarItemsOrder.value;
+  if (!uiSettings.value.eye_photo_sidebar_order_updated) {
+    conversationSidebarItems.value = [
+      { name: 'eye_photo' },
+      ...conversationSidebarItems.value.filter(item => item.name !== 'eye_photo'),
+    ];
+    updateUISettings({
+      conversation_sidebar_items_order: conversationSidebarItems.value,
+      eye_photo_sidebar_order_updated: true,
+    });
+  }
   getContactDetails();
   store.dispatch('attributes/get', 0);
   store.dispatch('integrations/get');

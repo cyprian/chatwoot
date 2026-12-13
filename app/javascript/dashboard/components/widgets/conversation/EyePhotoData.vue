@@ -29,6 +29,10 @@ const studioPhotos = studio =>
 const selectedUsers = computed(() => selectedStudio.value?.users || []);
 const studioAdminUrl = studio =>
   `https://eye.photo/admin/studios/${studio.id}/login`;
+const stripeSearchUrl = computed(
+  () =>
+    `https://dashboard.stripe.com/search?query=${encodeURIComponent(props.email)}`
+);
 
 const openUsers = studio => {
   selectedStudio.value = studio;
@@ -183,7 +187,7 @@ watch(() => [props.conversationId, props.contactId, props.email], loadStudios, {
           </div>
         </div>
 
-        <div class="flex gap-2 border-t border-n-weak p-3">
+        <div class="flex flex-wrap gap-2 border-t border-n-weak p-3">
           <button
             class="flex-1 rounded border border-n-weak px-3 py-2 text-xs font-medium text-n-brand hover:bg-n-alpha-2 disabled:cursor-not-allowed disabled:opacity-60"
             :disabled="!studio.users?.length"
@@ -199,6 +203,14 @@ watch(() => [props.conversationId, props.contactId, props.email], loadStudios, {
             target="_blank"
           >
             {{ $t('CONVERSATION_SIDEBAR.EYE_PHOTO.VIEW_IN_EYE_PHOTO') }}
+          </a>
+          <a
+            :href="stripeSearchUrl"
+            class="w-full rounded border border-n-weak px-3 py-2 text-center text-xs font-medium text-n-brand hover:bg-n-alpha-2"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {{ $t('CONVERSATION_SIDEBAR.EYE_PHOTO.VIEW_IN_STRIPE') }}
           </a>
         </div>
       </article>
