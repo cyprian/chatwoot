@@ -575,6 +575,7 @@
       "EMAIL_USER": "Email {name}",
       "START_CONVERSATION": "Start a new conversation with {name}",
       "VIEW_IN_EYE_PHOTO": "View in Eye.photo",
+      "VIEW_IN_STRIPE": "View in Stripe",
       "ERROR": "Unable to load Eye.photo data."
     }
   },
