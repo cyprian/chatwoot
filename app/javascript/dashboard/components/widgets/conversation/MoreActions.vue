@@ -1,14 +1,18 @@
 <script setup>
-import { computed, onUnmounted } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useToggle } from '@vueuse/core';
 import { useStore } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
+import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useConversationRoutePath } from 'dashboard/composables/useConversationRoutePath';
 import { emitter } from 'shared/helpers/mitt';
 import EmailTranscriptModal from './EmailTranscriptModal.vue';
 import ResolveAction from '../../buttons/ResolveAction.vue';
 import ButtonV4 from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 
 import {
   CMD_MUTE_CONVERSATION,
@@ -19,6 +23,11 @@ import {
 // No props needed as we're getting currentChat from the store directly
 const store = useStore();
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
+const router = useRouter();
+const { buildConversationListPath } = useConversationRoutePath();
+const deleteDialogRef = ref(null);
+const conversationToDelete = ref(null);
 
 const [showEmailActionsModal, toggleEmailModal] = useToggle(false);
 const [showActionsDropdown, toggleDropdown] = useToggle(false);
@@ -68,6 +77,25 @@ const handleActionClick = ({ action }) => {
   }
 };
 
+const openDeleteDialog = () => {
+  conversationToDelete.value = currentChat.value.id;
+  deleteDialogRef.value.open();
+};
+
+const deleteConversation = async () => {
+  try {
+    const conversationId = conversationToDelete.value;
+    await store.dispatch('deleteConversation', conversationId);
+    const isSelected =
+      store.state.conversations.selectedChatId === conversationId;
+    deleteDialogRef.value.close();
+    if (isSelected) router.push(buildConversationListPath());
+    useAlert(t('CONVERSATION.SUCCESS_DELETE_CONVERSATION'));
+  } catch (error) {
+    useAlert(t('CONVERSATION.FAIL_DELETE_CONVERSATION'));
+  }
+};
+
 // These functions are needed for the event listeners
 const mute = () => {
   store.dispatch('muteConversation', currentChat.value.id);
@@ -96,6 +124,16 @@ onUnmounted(() => {
       :conversation-id="currentChat.id"
       :status="currentChat.status"
     />
+    <ButtonV4
+      v-if="isAdmin"
+      v-tooltip="$t('CONVERSATION.CARD_CONTEXT_MENU.DELETE')"
+      :aria-label="$t('CONVERSATION.CARD_CONTEXT_MENU.DELETE')"
+      size="sm"
+      variant="ghost"
+      color="slate"
+      icon="i-lucide-trash-2"
+      @click="openDeleteDialog"
+    />
     <div
       v-on-clickaway="() => toggleDropdown(false)"
       class="relative flex items-center group"
@@ -116,6 +154,19 @@ onUnmounted(() => {
         @action="handleActionClick"
       />
     </div>
+    <Dialog
+      ref="deleteDialogRef"
+      type="alert"
+      :title="
+        $t('CONVERSATION.DELETE_CONVERSATION.TITLE', {
+          conversationId: conversationToDelete,
+        })
+      "
+      :description="$t('CONVERSATION.DELETE_CONVERSATION.DESCRIPTION')"
+      :confirm-button-label="$t('CONVERSATION.DELETE_CONVERSATION.CONFIRM')"
+      @confirm="deleteConversation"
+      @close="conversationToDelete = null"
+    />
     <EmailTranscriptModal
       v-if="showEmailActionsModal"
       :show="showEmailActionsModal"
