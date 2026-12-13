@@ -162,7 +162,9 @@ onMounted(() => {
   if (!uiSettings.value.eye_photo_sidebar_order_updated) {
     conversationSidebarItems.value = [
       { name: 'eye_photo' },
-      ...conversationSidebarItems.value.filter(item => item.name !== 'eye_photo'),
+      ...conversationSidebarItems.value.filter(
+        item => item.name !== 'eye_photo'
+      ),
     ];
     updateUISettings({
       conversation_sidebar_items_order: conversationSidebarItems.value,
