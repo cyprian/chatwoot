@@ -83,17 +83,19 @@ const openDeleteDialog = () => {
 };
 
 const deleteConversation = async () => {
+  const conversationId = conversationToDelete.value;
+  deleteDialogRef.value.close();
   try {
-    const conversationId = conversationToDelete.value;
     await store.dispatch('deleteConversation', conversationId);
-    const isSelected =
-      store.state.conversations.selectedChatId === conversationId;
-    deleteDialogRef.value.close();
-    if (isSelected) router.push(buildConversationListPath());
-    useAlert(t('CONVERSATION.SUCCESS_DELETE_CONVERSATION'));
   } catch (error) {
     useAlert(t('CONVERSATION.FAIL_DELETE_CONVERSATION'));
+    return;
   }
+
+  if (store.state.conversations.selectedChatId === conversationId) {
+    router.push(buildConversationListPath());
+  }
+  useAlert(t('CONVERSATION.SUCCESS_DELETE_CONVERSATION'));
 };
 
 // These functions are needed for the event listeners
